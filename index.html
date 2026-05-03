@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>SLENDER FILES — Архив Очевидцев</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Creepster&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --red: #cc0000;
+  --red-dim: #880000;
+  --red-bg: #1a0000;
+  --red-glow: rgba(200,0,0,0.18);
+  --bg0: #070707;
+  --bg1: #0d0d0d;
+  --bg2: #111111;
+  --bg3: #181818;
+  --border: #1e1e1e;
+  --text: #c8c8c8;
+  --text-dim: #666;
+  --text-faint: #333;
+  --green: #33cc33;
+  --green-bg: #001a00;
+  --amber: #cc9933;
+  --amber-bg: #1a1000;
+  --blue: #3366cc;
+  --blue-bg: #00001a;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-title: 'Creepster', cursive;
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg0);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── LAYOUT ─── */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,7,7,0.97);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 12px;
+  backdrop-filter: blur(6px);
+}
+
+.logo-wrap { display: flex; align-items: center; gap: 10px; flex: 1; }
+.logo { width: 36px; height: 36px; flex-shrink: 0; }
+
+.header-text h1 {
+  font-family: var(--font-title);
+  color: var(--red);
+  font-size: clamp(16px, 4vw, 22px);
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px var(--red-glow);
+  line-height: 1;
+}
+.header-text p { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); margin-top: 2px; }
+
+.live-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 10px; color: var(--red);
+}
+.live-dot { width:7px;height:7px;border-radius:50%;background:var(--red); animation: blink 1.2s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0.2} }
+
+/* ─── NAV ─── */
+.nav {
+  display: flex; overflow-x: auto;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+
+.nav-btn {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  font-family: var(--font-body); font-weight: 600;
+  font-size: 12px; letter-spacing: 1px;
+  background: none; border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav-btn.active { color: var(--red); border-bottom-color: var(--red); }
+.nav-btn:hover:not(.active) { color: #999; }
+
+/* ─── MAIN CONTENT ─── */
+.main { flex: 1; padding: 14px; max-width: 780px; margin: 0 auto; width: 100%; }
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ─── STATS ─── */
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; text-align: center; }
+.stat-num { font-family: var(--font-mono); font-size: clamp(18px,4vw,22px); color: var(--red); }
+.stat-label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+/* ─── COMPOSE ─── */
+.compose-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 14px; }
+.compose-box h3 { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.input-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.input-row input, .compose-box textarea, .compose-box select {
+  background: var(--bg1); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px 10px;
+  color: var(--text); font-family: var(--font-body); font-size: 14px;
+  outline: none; transition: border-color 0.2s;
+}
+.input-row input { flex: 1; min-width: 140px; }
+.input-row input:focus, .compose-box textarea:focus { border-color: var(--red); }
+.compose-box select { color: #888; font-family: var(--font-mono); font-size: 12px; cursor: pointer; }
+.compose-box select option { background: var(--bg1); }
+.compose-box textarea { width: 100%; resize: none; height: 72px; margin-bottom: 8px; line-height: 1.5; }
+.compose-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.char-count { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
+
+/* ─── BUTTONS ─── */
+.btn-red {
+  background: var(--red); color: #fff; border: none;
+  border-radius: var(--radius); padding: 8px 18px;
+  font-family: var(--font-body); font-weight: 600; font-size: 13px;
+  letter-spacing: 1px; cursor: pointer; text-transform: uppercase;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn-red:hover { background: var(--red-dim); }
+.btn-red:active { transform: scale(0.97); }
+
+.btn-ghost {
+  background: none; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 6px 14px;
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-dim); cursor: pointer; transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--red); color: var(--red); }
+
+/* ─── FILTERS ─── */
+.filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.filter-btn {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 5px 12px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);
+  cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+
+/* ─── POSTS ─── */
+.posts-list { display: flex; flex-direction: column; gap: 10px; }
+
+.post {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 12px;
+  animation: slideIn 0.35s ease;
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+.post.pinned { border-left: 3px solid var(--red); }
+
+.post-header { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+.avatar {
+  width:30px;height:30px;border-radius:50%;
+  background:var(--bg3); border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:11px;color:#888;flex-shrink:0;
+}
+.post-meta { flex:1; min-width: 0; }
+.post-author { font-size:13px;font-weight:600;color:var(--red); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-time { font-family:var(--font-mono);font-size:10px;color:var(--text-faint); }
+
+.post-tag {
+  font-family:var(--font-mono);font-size:10px;
+  padding:2px 8px;border-radius:4px;
+  text-transform:uppercase;letter-spacing:0.5px;
+  white-space: nowrap;
+}
+.tag-sighting { background:var(--red-bg);color:#cc3333;border:1px solid #330000; }
+.tag-evidence { background:var(--green-bg);color:var(--green);border:1px solid #003300; }
+.tag-warning  { background:var(--amber-bg);color:var(--amber);border:1px solid #332200; }
+.tag-news     { background:var(--blue-bg);color:var(--blue);border:1px solid #000033; }
+
+.post-body { font-size:14px;line-height:1.55;color:#aaa;margin-bottom:8px;word-break:break-word; }
+.post-footer { display:flex;align-items:center;gap:10px;flex-wrap:wrap; }
+.post-action { background:none;border:none;color:var(--text-faint);font-family:var(--font-mono);font-size:11px;cursor:pointer;transition:color 0.2s;padding:0; }
+.post-action:hover { color:var(--red); }
+.post-action.liked { color:var(--red); }
+
+.tg-link { display:inline-flex;align-items:center;gap:5px;color:#2ca5e0;font-family:var(--font-mono);font-size:11px;text-decoration:none; }
+.tg-link:hover { opacity:0.8; }
+
+/* ─── RESEARCHERS ─── */
+.researchers-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px; }
+.researcher-card {
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.researcher-card:hover { border-color:#333; }
+.r-avatar {
+  width:46px;height:46px;border-radius:50%;border:2px solid var(--red-dim);
+  background:var(--red-bg);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:15px;color:var(--red);font-weight:600;
+}
+.r-name { font-size:15px;font-weight:600;color:#ddd; }
+.r-role { font-family:var(--font-mono);font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px; }
+.r-bio { font-size:13px;color:#777;line-height:1.5; }
+.r-actions { display:flex;gap:8px;flex-wrap:wrap; }
+.r-status { display:flex;align-items:center;gap:5px; }
+.status-dot { width:7px;height:7px;border-radius:50%; }
+.status-dot.online { background:#33cc33;box-shadow:0 0 6px rgba(50,200,50,0.5); }
+.status-dot.offline { background:#444; }
+.status-text { font-family:var(--font-mono);font-size:10px;color:var(--text-faint); }
+
+/* ─── PRIVATE CHAT ─── */
+.chat-layout { display:flex;flex-direction:column;height:calc(100vh - 130px);max-height:700px; }
+.chat-header { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg) var(--radius-lg) 0 0; padding:12px 14px;display:flex;align-items:center;gap:10px; }
+.chat-back { background:none;border:none;color:var(--red);cursor:pointer;font-family:var(--font-mono);font-size:20px;padding:0;line-height:1; }
+.chat-messages { flex:1;overflow-y:auto;background:var(--bg1);border-left:1px solid var(--border);border-right:1px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth; }
+.chat-messages::-webkit-scrollbar { width:4px; }
+.chat-messages::-webkit-scrollbar-track { background:var(--bg1); }
+.chat-messages::-webkit-scrollbar-thumb { background:var(--border);border-radius:2px; }
+
+.msg { max-width:80%;display:flex;flex-direction:column;gap:3px; }
+.msg.me { align-self:flex-end;align-items:flex-end; }
+.msg.them { align-self:flex-start;align-items:flex-start; }
+.msg-author { font-family:var(--font-mono);font-size:10px;color:var(--text-faint); }
+.msg-bubble {
+  padding:8px 12px;border-radius:10px;font-size:14px;line-height:1.5;word-break:break-word;
+}
+.msg.me .msg-bubble { background:var(--red-bg);border:1px solid #330000;color:#ddd;border-radius:10px 10px 2px 10px; }
+.msg.them .msg-bubble { background:var(--bg3);border:1px solid var(--border);color:#bbb;border-radius:10px 10px 10px 2px; }
+.msg-time { font-family:var(--font-mono);font-size:9px;color:var(--text-faint); }
+
+.chat-input-row {
+  display:flex;gap:8px;padding:10px 12px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:0 0 var(--radius-lg) var(--radius-lg);
+}
+.chat-input-row input {
+  flex:1;background:var(--bg1);border:1px solid var(--border);
+  border-radius:var(--radius);padding:8px 12px;
+  color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;
+}
+.chat-input-row input:focus { border-color:var(--red); }
+.chat-send { background:var(--red);color:#fff;border:none;border-radius:var(--radius);padding:8px 16px;font-family:var(--font-mono);font-size:12px;cursor:pointer;transition:background 0.2s; }
+.chat-send:hover { background:var(--red-dim); }
+
+/* ─── MAP ─── */
+.map-wrap { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px; }
+.map-title { font-family:var(--font-mono);font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px; }
+.map-svg { width:100%;border-radius:var(--radius);overflow:hidden; }
+.map-legend { display:flex;align-items:center;gap:16px;margin-top:10px;flex-wrap:wrap; }
+.map-legend-item { display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;color:var(--text-faint); }
+.legend-dot { width:10px;height:10px;border-radius:50%; }
+
+/* ─── NEWS ─── */
+.news-item { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px; }
+.news-date { font-family:var(--font-mono);font-size:10px;color:var(--red);margin-bottom:6px; }
+.news-title { font-size:16px;font-weight:600;color:#ddd;margin-bottom:6px; }
+.news-body { font-size:14px;color:#888;line-height:1.6; }
+
+/* ─── TOAST ─── */
+.toast {
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--bg2);border:1px solid var(--red);border-radius:var(--radius);
+  padding:10px 20px;font-family:var(--font-mono);font-size:12px;color:var(--red);
+  z-index:999;transition:transform 0.3s ease;pointer-events:none;white-space:nowrap;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ─── EMPTY / LOADING ─── */
+.empty-msg { text-align:center;color:var(--text-faint);font-family:var(--font-mono);font-size:11px;padding:30px;letter-spacing:0.5px; }
+.loading-ring { display:flex;justify-content:center;padding:20px; }
+.loading-ring:after { content:'';width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin 0.8s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ─── MOBILE ─── */
+@media(max-width:480px) {
+  .main { padding: 10px; }
+  .header { padding: 8px 12px; }
+  .researchers-grid { grid-template-columns: 1fr; }
+  .msg { max-width:92%; }
+  .stat-num { font-size:18px; }
+  .input-row { flex-direction:column; }
+  .input-row input { min-width:100%; }
+}
+
+/* ─── PRIVATE CHAT PAGE ─── */
+.researchers-list-compact { display:flex;flex-direction:column;gap:8px;margin-bottom:16px; }
+.r-compact {
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:10px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color 0.2s;
+}
+.r-compact:hover { border-color:var(--red); }
+.r-compact .r-name { font-size:14px; }
+.r-compact .r-role { font-size:10px; }
+.unread-badge { margin-left:auto;background:var(--red);color:#fff;border-radius:10px;font-size:10px;font-family:var(--font-mono);padding:2px 7px;min-width:20px;text-align:center; }
+
+/* ─── ADMIN PANEL (hidden by default) ─── */
+.admin-section { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:14px; }
+.admin-title { font-family:var(--font-mono);font-size:11px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px; }
+.admin-row { display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap; }
+.admin-row input { flex:1;min-width:140px;background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none; }
+.admin-row input:focus { border-color:var(--red); }
+
+/* Scrollbar for chat */
+* { scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+
+/* ─── OWN POST ACTIONS ─── */
+.post-action.edit-btn { color:#555; }
+.post-action.edit-btn:hover { color:#cc9933; }
+.post-action.delete-btn:hover { color:#cc0000; }
+.post.own { border-left: 3px solid #333; }
+.own-badge { font-family:var(--font-mono);font-size:9px;color:#444;letter-spacing:0.5px;padding:1px 6px;border:1px solid #222;border-radius:3px; }
+
+/* ─── INLINE EDIT ─── */
+.edit-area {
+  width:100%;background:var(--bg1);border:1px solid var(--red);
+  border-radius:var(--radius);padding:8px 10px;
+  color:var(--text);font-family:var(--font-body);font-size:14px;
+  outline:none;resize:none;line-height:1.5;margin-bottom:8px;
+}
+.edit-actions { display:flex;gap:8px; }
+.btn-save { background:var(--red);color:#fff;border:none;border-radius:var(--radius);padding:5px 14px;font-family:var(--font-mono);font-size:11px;cursor:pointer;transition:background 0.2s; }
+.btn-save:hover { background:var(--red-dim); }
+.btn-cancel { background:none;border:1px solid #333;border-radius:var(--radius);padding:5px 14px;font-family:var(--font-mono);font-size:11px;color:#555;cursor:pointer;transition:all 0.2s; }
+.btn-cancel:hover { border-color:#555;color:#888; }
+
+/* ─── NICK SETUP ─── */
+.nick-bar {
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;
+}
+.nick-bar label { font-family:var(--font-mono);font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;white-space:nowrap; }
+.nick-bar input { flex:1;background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);padding:5px 8px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none; }
+.nick-bar input:focus { border-color:var(--red); }
+.nick-bar button { background:none;border:1px solid #333;border-radius:var(--radius);padding:5px 12px;font-family:var(--font-mono);font-size:10px;color:#555;cursor:pointer;white-space:nowrap;transition:all 0.2s; }
+.nick-bar button:hover { border-color:var(--red);color:var(--red); }
+.post-sep { border:none;border-top:1px solid var(--border);margin:4px 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="logo-wrap">
+    <svg class="logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="36" height="36" rx="6" fill="#1a0000"/>
+      <line x1="18" y1="3" x2="18" y2="33" stroke="#cc0000" stroke-width="1.5"/>
+      <line x1="3" y1="13" x2="33" y2="13" stroke="#cc0000" stroke-width="1.5"/>
+      <line x1="7" y1="20" x2="29" y2="20" stroke="#880000" stroke-width="1"/>
+      <circle cx="18" cy="9" r="3" fill="#1a0000" stroke="#cc0000" stroke-width="1.2"/>
+    </svg>
+    <div class="header-text">
+      <h1>SLENDER FILES</h1>
+      <p>// анонимный архив очевидцев</p>
+    </div>
+  </div>
+  <div class="live-badge">
+    <span class="live-dot"></span>
+    <span id="online-count">1</span>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('feed')">Лента</button>
+  <button class="nav-btn" onclick="showPage('news')">Новости</button>
+  <button class="nav-btn" onclick="showPage('researchers')">Исследователи</button>
+  <button class="nav-btn" onclick="showPage('chat')">Личный чат</button>
+  <button class="nav-btn" onclick="showPage('map')">Карта</button>
+  <button class="nav-btn" onclick="showPage('admin')">Управление</button>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- PAGE: FEED -->
+  <div class="page active" id="page-feed">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="s-posts">0</div><div class="stat-label">Сообщений</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-sightings">0</div><div class="stat-label">Встреч</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-online">1</div><div class="stat-label">Онлайн</div></div>
+    </div>
+
+    <div class="nick-bar">
+      <label>Ваш ник:</label>
+      <input type="text" id="nick-input" placeholder="Аноним" maxlength="24" oninput="saveNick()"/>
+      <button onclick="saveNick()">Сохранить</button>
+    </div>
+
+    <div class="compose-box">
+      <h3>// оставить сообщение</h3>
+      <div class="input-row">
+        <input type="text" id="inp-name" placeholder="Ваш позывной (аноним)" maxlength="24" style="display:none"/>
+        <select id="inp-tag">
+          <option value="sighting">Встреча</option>
+          <option value="evidence">Улика</option>
+          <option value="warning">Предупреждение</option>
+          <option value="news">Новость</option>
+        </select>
+      </div>
+      <textarea id="inp-text" placeholder="Опишите что вы видели, где и когда..." maxlength="600" oninput="updateCharCount()"></textarea>
+      <div class="compose-footer">
+        <span class="char-count"><span id="char-left">600</span> симв.</span>
+        <button class="btn-red" onclick="submitPost()">Отправить ↗</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">Все</button>
+      <button class="filter-btn" onclick="setFilter('sighting',this)">Встречи</button>
+      <button class="filter-btn" onclick="setFilter('evidence',this)">Улики</button>
+      <button class="filter-btn" onclick="setFilter('warning',this)">Предупреждения</button>
+      <button class="filter-btn" onclick="setFilter('news',this)">Новости</button>
+    </div>
+
+    <div class="posts-list" id="posts-list">
+      <div class="loading-ring"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: NEWS -->
+  <div class="page" id="page-news">
+    <div class="compose-box">
+      <h3>// добавить новость</h3>
+      <div class="input-row">
+        <input type="text" id="news-title-inp" placeholder="Заголовок новости" maxlength="80"/>
+      </div>
+      <textarea id="news-body-inp" placeholder="Текст новости..." maxlength="800" style="height:80px;margin-bottom:8px;width:100%"></textarea>
+      <div style="text-align:right"><button class="btn-red" onclick="submitNews()">Опубликовать</button></div>
+    </div>
+    <div id="news-list"><div class="loading-ring"></div></div>
+  </div>
+
+  <!-- PAGE: RESEARCHERS -->
+  <div class="page" id="page-researchers">
+    <p style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint);margin-bottom:14px;letter-spacing:0.5px">
+      // Команда исследователей феномена Слендера. Можно написать лично через личный чат или Telegram.
+    </p>
+    <div class="researchers-grid" id="researchers-grid">
+      <div class="loading-ring"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: PRIVATE CHAT -->
+  <div class="page" id="page-chat">
+    <div id="chat-list-view">
+      <p style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint);margin-bottom:14px;">
+        // Выберите исследователя для личного общения
+      </p>
+      <div class="researchers-list-compact" id="chat-researcher-list">
+        <div class="loading-ring"></div>
+      </div>
+    </div>
+
+    <div id="chat-view" style="display:none">
+      <div class="chat-layout">
+        <div class="chat-header">
+          <button class="chat-back" onclick="closeChat()">&#8592;</button>
+          <div class="r-avatar" id="chat-avatar" style="width:34px;height:34px;font-size:12px">??</div>
+          <div>
+            <div class="r-name" id="chat-r-name" style="font-size:14px">—</div>
+            <div class="r-role" id="chat-r-role">—</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <a id="chat-tg-link" href="#" target="_blank" class="tg-link" style="display:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+              Telegram
+            </a>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="empty-msg">// Начните разговор...</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-msg-inp" placeholder="Сообщение..." maxlength="500" onkeydown="if(event.key==='Enter')sendChatMsg()"/>
+          <button class="chat-send" onclick="sendChatMsg()">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: MAP -->
+  <div class="page" id="page-map">
+    <div class="map-wrap">
+      <div class="map-title">// карта зафиксированных встреч (данные в реальном времени)</div>
+      <svg class="map-svg" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" id="map-svg" style="background:#0d0d0d;border-radius:8px;">
+        <!-- Grid -->
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#161616" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="640" height="360" fill="url(#grid)"/>
+        <!-- Simplified continents -->
+        <path d="M60,100 Q90,80 130,90 Q160,85 190,100 Q210,110 240,105 Q270,95 310,100 Q350,105 380,95 Q420,85 460,92 Q490,95 520,88 Q545,82 570,90 L580,110 Q550,105 520,110 Q490,115 460,110 Q420,105 380,115 Q350,120 310,118 Q270,115 240,120 Q210,125 190,118 Q160,112 130,118 Q90,125 60,115Z" fill="#131313" stroke="#1e1e1e" stroke-width="0.5"/>
+        <path d="M80,140 Q110,135 140,145 Q160,148 170,160 Q165,175 150,180 Q130,178 110,170 Q90,162 75,155Z" fill="#131313" stroke="#1e1e1e" stroke-width="0.5"/>
+        <path d="M230,150 Q270,140 300,155 Q320,165 310,185 Q290,200 260,195 Q240,188 225,170Z" fill="#131313" stroke="#1e1e1e" stroke-width="0.5"/>
+        <path d="M450,140 Q510,130 560,145 Q590,155 580,175 Q560,185 530,182 Q500,178 480,165 Q460,152 445,155Z" fill="#131313" stroke="#1e1e1e" stroke-width="0.5"/>
+        <!-- Map dots rendered by JS -->
+        <g id="map-dots"></g>
+        <text x="320" y="350" text-anchor="middle" fill="#333" font-size="10" font-family="Share Tech Mono,monospace">— карта обновляется при добавлении сообщений типа ВСТРЕЧА —</text>
+      </svg>
+      <div class="map-legend">
+        <div class="map-legend-item"><div class="legend-dot" style="background:#cc0000;box-shadow:0 0 5px rgba(200,0,0,0.5)"></div>Встреча со Слендером</div>
+        <div class="map-legend-item"><div class="legend-dot" style="background:#33cc33;box-shadow:0 0 5px rgba(50,200,50,0.4)"></div>Найдена улика</div>
+        <div class="map-legend-item"><div class="legend-dot" style="background:#cc9933"></div>Предупреждение</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: ADMIN -->
+  <div class="page" id="page-admin">
+    <div class="admin-section">
+      <div class="admin-title">// управление исследователями</div>
+      <p style="font-size:12px;color:var(--text-faint);font-family:var(--font-mono);margin-bottom:12px">Добавьте исследователей с Telegram-ссылкой. Они появятся на странице «Исследователи» и в «Личном чате».</p>
+      <div class="admin-row">
+        <input type="text" id="adm-name" placeholder="Имя / позывной" maxlength="30"/>
+        <input type="text" id="adm-role" placeholder="Специализация (напр. Фотограф)" maxlength="40"/>
+      </div>
+      <div class="admin-row">
+        <input type="text" id="adm-bio" placeholder="Краткое описание..." maxlength="120"/>
+        <input type="text" id="adm-tg" placeholder="Telegram (без @, напр. ivan_slender)" maxlength="40"/>
+      </div>
+      <div style="text-align:right"><button class="btn-red" onclick="addResearcher()">Добавить исследователя</button></div>
+    </div>
+
+    <div class="admin-section">
+      <div class="admin-title">// список исследователей</div>
+      <div id="adm-researchers-list"><div class="loading-ring"></div></div>
+    </div>
+
+    <div class="admin-section">
+      <div class="admin-title">// настройки форума</div>
+      <div class="admin-row">
+        <input type="text" id="adm-forum-name" placeholder="Название форума" value="SLENDER FILES"/>
+        <input type="text" id="adm-forum-sub" placeholder="Подзаголовок"/>
+      </div>
+      <div style="text-align:right"><button class="btn-ghost" onclick="toast('Сохранено (демо)')">Сохранить</button></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════
+     FIREBASE SDK
+════════════════════════════════════ -->
+<script type="module">
+// ─────────────────────────────────────────────────────────────────
+//  FIREBASE CONFIGURATION
+//  Замените значения ниже своими данными из Firebase Console:
+//  console.firebase.google.com → Ваш проект → Project Settings → SDK setup
+// ─────────────────────────────────────────────────────────────────
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getDatabase, ref, push, onValue, serverTimestamp, set, remove, update, get, onDisconnect
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ⬇️  ВСТАВЬТЕ СЮДА ВАШИ НАСТРОЙКИ FIREBASE ⬇️
+const firebaseConfig = {
+  apiKey: "AIzaSyDWG_tYOaQuRMhSk_uMtd2pe0ZE_JBnbvI",
+  authDomain: "slender-forum.firebaseapp.com",
+  databaseURL: "https://slender-forum-default-rtdb.firebaseio.com",
+  projectId: "slender-forum",
+  storageBucket: "slender-forum.firebasestorage.app",
+  messagingSenderId: "361998321668",
+  appId: "1:361998321668:web:ed4f809d6fe7a49ee6cd51",
+  measurementId: "G-18GVD1P539"
+};
+// ⬆️  ────────────────────────────────────────────────────────── ⬆️
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+
+// ─── REFS ───
+const postsRef       = ref(db, 'posts');
+const newsRef        = ref(db, 'news');
+const researchersRef = ref(db, 'researchers');
+const onlineRef      = ref(db, 'online');
+
+// ─── PRESENCE ───
+const myOnlineRef = ref(db, 'online/' + Math.random().toString(36).slice(2));
+set(myOnlineRef, true);
+onDisconnect(myOnlineRef).remove();
+
+onValue(onlineRef, snap => {
+  const cnt = snap.exists() ? Object.keys(snap.val()).length : 1;
+  document.getElementById('online-count').textContent = cnt;
+  document.getElementById('s-online').textContent = cnt;
+});
+
+// ─── NICK / IDENTITY ───
+// Each user gets a persistent random UID stored in localStorage.
+// They can set a display name (nick). Own posts are matched by UID.
+let myUid  = localStorage.getItem('sf_uid');
+if (!myUid) { myUid = 'u_' + Math.random().toString(36).slice(2,10); localStorage.setItem('sf_uid', myUid); }
+let myNick = localStorage.getItem('sf_nick') || '';
+
+// Populate nick field on load
+document.addEventListener('DOMContentLoaded', () => {
+  const ni = document.getElementById('nick-input');
+  if (ni) ni.value = myNick;
+});
+// also run immediately since module runs after parse
+(()=>{ const ni=document.getElementById('nick-input'); if(ni) ni.value=myNick; })();
+
+window.saveNick = function() {
+  const v = (document.getElementById('nick-input').value||'').trim();
+  myNick = v || 'Аноним';
+  localStorage.setItem('sf_nick', myNick);
+  toast('Ник сохранён: ' + myNick);
+};
+
+// ─── FEED ───
+window._allPosts = [];
+window._filter   = 'all';
+window._likes    = JSON.parse(localStorage.getItem('sf_likes') || '[]');
+
+onValue(postsRef, snap => {
+  window._allPosts = [];
+  if (snap.exists()) {
+    snap.forEach(child => {
+      window._allPosts.unshift({ id: child.key, ...child.val() });
+    });
+  }
+  renderPosts();
+  updateStats();
+  renderMapDots();
+});
+
+function renderPosts() {
+  const list = document.getElementById('posts-list');
+  let data = window._allPosts;
+  if (window._filter !== 'all') data = data.filter(p => p.tag === window._filter);
+  if (!data.length) { list.innerHTML = '<div class="empty-msg">// нет сообщений</div>'; return; }
+  list.innerHTML = data.map(p => postHTML(p)).join('');
+}
+
+function postHTML(p) {
+  const tagMap = { sighting:['Встреча','tag-sighting'], evidence:['Улика','tag-evidence'], warning:['Предупреждение','tag-warning'], news:['Новость','tag-news'] };
+  const [tagLabel, tagCls] = tagMap[p.tag] || tagMap.news;
+  const liked  = window._likes.includes(p.id);
+  const isOwn  = p.uid === myUid;
+  const av     = (p.author||'?').slice(0,2).toUpperCase();
+  const t      = p.time || '';
+  const ownCls = isOwn ? ' own' : '';
+
+  const ownActions = isOwn ? `
+    <span style="color:var(--text-faint);font-family:var(--font-mono);font-size:10px">·</span>
+    <button class="post-action edit-btn" onclick="startEdit('${p.id}')">✎ Ред.</button>
+    <button class="post-action delete-btn" onclick="deletePost('${p.id}')">✕ Удалить</button>
+    <span class="own-badge">моё</span>
+  ` : '';
+
+  return `<div class="post${p.pinned?' pinned':''}${ownCls}" id="post-${p.id}">
+    <div class="post-header">
+      <div class="avatar">${av}</div>
+      <div class="post-meta">
+        <div class="post-author">${esc(p.author||'Аноним')}</div>
+        <div class="post-time">${t}${p.edited?' <span style="color:#444;font-size:9px">(ред.)</span>':''}</div>
+      </div>
+      <span class="post-tag ${tagCls}">${tagLabel}</span>
+    </div>
+    <div class="post-body" id="body-${p.id}">${esc(p.text)}</div>
+    <div class="post-footer">
+      <button class="post-action${liked?' liked':''}" onclick="toggleLike('${p.id}')">♥ ${p.likes||0}</button>
+      <button class="post-action" onclick="replyTo('${esc(p.author||'Аноним')}')">↩ Ответить</button>
+      ${ownActions}
+    </div>
+  </div>`;
+}
+
+function updateStats() {
+  const p = window._allPosts;
+  document.getElementById('s-posts').textContent     = p.length;
+  document.getElementById('s-sightings').textContent = p.filter(x=>x.tag==='sighting').length;
+}
+
+window.submitPost = function() {
+  const author = myNick || document.getElementById('inp-name').value.trim() || 'Аноним';
+  const tag    = document.getElementById('inp-tag').value;
+  const text   = document.getElementById('inp-text').value.trim();
+  if (!text) { shake('inp-text'); return; }
+  push(postsRef, { author, tag, text, time: fmt(new Date()), likes:0, pinned:false, uid: myUid, ts: serverTimestamp() });
+  document.getElementById('inp-text').value = '';
+  document.getElementById('char-left').textContent = '600';
+  toast('Сообщение отправлено');
+};
+
+window.deletePost = function(id) {
+  const p = window._allPosts.find(x=>x.id===id);
+  if (!p || p.uid !== myUid) { toast('Нельзя удалить чужое сообщение'); return; }
+  if (!confirm('Удалить своё сообщение?')) return;
+  remove(ref(db, 'posts/'+id));
+  toast('Сообщение удалено');
+};
+
+window.startEdit = function(id) {
+  const p = window._allPosts.find(x=>x.id===id);
+  if (!p || p.uid !== myUid) return;
+  const bodyEl = document.getElementById('body-'+id);
+  if (!bodyEl) return;
+  bodyEl.innerHTML = `
+    <textarea class="edit-area" id="edit-ta-${id}" rows="3">${esc(p.text)}</textarea>
+    <div class="edit-actions">
+      <button class="btn-save" onclick="saveEdit('${id}')">Сохранить</button>
+      <button class="btn-cancel" onclick="cancelEdit('${id}','${esc(p.text).replace(/'/g,"\\'")}')">Отмена</button>
+    </div>`;
+  const ta = document.getElementById('edit-ta-'+id);
+  if (ta) { ta.value = p.text; ta.focus(); ta.selectionStart = ta.value.length; }
+};
+
+window.saveEdit = function(id) {
+  const ta = document.getElementById('edit-ta-'+id);
+  if (!ta) return;
+  const newText = ta.value.trim();
+  if (!newText) { toast('Сообщение не может быть пустым'); return; }
+  update(ref(db, 'posts/'+id), { text: newText, edited: true });
+  toast('Сообщение обновлено');
+};
+
+window.cancelEdit = function(id) {
+  renderPosts();
+};
+
+window.toggleLike = function(id) {
+  const likes = window._likes;
+  const p = window._allPosts.find(x => x.id === id);
+  if (!p) return;
+  const idx = likes.indexOf(id);
+  let newVal;
+  if (idx === -1) { likes.push(id); newVal = (p.likes||0) + 1; }
+  else            { likes.splice(idx,1); newVal = Math.max(0,(p.likes||0)-1); }
+  localStorage.setItem('sf_likes', JSON.stringify(likes));
+  update(ref(db, 'posts/'+id), { likes: newVal });
+};
+
+window.replyTo = function(name) {
+  document.getElementById('inp-text').value = `@${name} `;
+  document.getElementById('inp-text').focus();
+  showPage('feed');
+};
+
+window.setFilter = function(f, btn) {
+  window._filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPosts();
+};
+
+// ─── NEWS ───
+onValue(newsRef, snap => {
+  const list = document.getElementById('news-list');
+  let html = '';
+  if (snap.exists()) {
+    const items = [];
+    snap.forEach(c => items.unshift({id:c.key,...c.val()}));
+    html = items.map(n => `<div class="news-item">
+      <div class="news-date">${n.time}</div>
+      <div class="news-title">${esc(n.title)}</div>
+      <div class="news-body">${esc(n.body)}</div>
+    </div>`).join('');
+  } else {
+    html = '<div class="empty-msg">// новостей пока нет</div>';
+  }
+  list.innerHTML = html;
+});
+
+window.submitNews = function() {
+  const title = document.getElementById('news-title-inp').value.trim();
+  const body  = document.getElementById('news-body-inp').value.trim();
+  if (!title || !body) { toast('Заполните заголовок и текст'); return; }
+  push(newsRef, { title, body, time: fmt(new Date()), ts: serverTimestamp() });
+  document.getElementById('news-title-inp').value = '';
+  document.getElementById('news-body-inp').value = '';
+  toast('Новость опубликована');
+};
+
+// ─── RESEARCHERS ───
+window._researchers = [];
+
+onValue(researchersRef, snap => {
+  window._researchers = [];
+  if (snap.exists()) snap.forEach(c => window._researchers.push({id:c.key,...c.val()}));
+  renderResearchers();
+  renderChatList();
+  renderAdminResearchers();
+});
+
+function renderResearchers() {
+  const grid = document.getElementById('researchers-grid');
+  if (!window._researchers.length) { grid.innerHTML = '<div class="empty-msg">// исследователей пока нет. Добавьте в разделе «Управление».</div>'; return; }
+  grid.innerHTML = window._researchers.map(r => `<div class="researcher-card">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="r-avatar">${(r.name||'?').slice(0,2).toUpperCase()}</div>
+      <div>
+        <div class="r-name">${esc(r.name)}</div>
+        <div class="r-role">${esc(r.role||'')}</div>
+      </div>
+    </div>
+    <div class="r-bio">${esc(r.bio||'')}</div>
+    <div class="r-actions">
+      <button class="btn-ghost" onclick="openChatWith('${r.id}')">Написать лично</button>
+      ${r.tg ? `<a href="https://t.me/${r.tg}" target="_blank" class="tg-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        @${esc(r.tg)}
+      </a>` : ''}
+    </div>
+  </div>`).join('');
+}
+
+function renderChatList() {
+  const el = document.getElementById('chat-researcher-list');
+  if (!window._researchers.length) { el.innerHTML = '<div class="empty-msg">// нет исследователей</div>'; return; }
+  el.innerHTML = window._researchers.map(r => `<div class="r-compact" onclick="openChatWith('${r.id}')">
+    <div class="r-avatar" style="width:34px;height:34px;font-size:12px">${(r.name||'?').slice(0,2).toUpperCase()}</div>
+    <div>
+      <div class="r-name">${esc(r.name)}</div>
+      <div class="r-role">${esc(r.role||'')}</div>
+    </div>
+    ${r.tg ? `<a href="https://t.me/${r.tg}" target="_blank" class="tg-link" style="margin-left:auto" onclick="event.stopPropagation()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>TG
+    </a>` : ''}
+  </div>`).join('');
+}
+
+function renderAdminResearchers() {
+  const el = document.getElementById('adm-researchers-list');
+  if (!window._researchers.length) { el.innerHTML = '<div class="empty-msg">// нет исследователей</div>'; return; }
+  el.innerHTML = window._researchers.map(r => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+    <div style="flex:1;font-size:13px;color:#ccc">${esc(r.name)} <span style="color:var(--text-faint);font-size:11px">— ${esc(r.role||'')}</span></div>
+    ${r.tg ? `<span style="font-family:var(--font-mono);font-size:11px;color:#2ca5e0">@${esc(r.tg)}</span>` : ''}
+    <button class="btn-ghost" style="padding:4px 10px;font-size:10px" onclick="deleteResearcher('${r.id}')">Удалить</button>
+  </div>`).join('');
+}
+
+window.addResearcher = function() {
+  const name = document.getElementById('adm-name').value.trim();
+  const role = document.getElementById('adm-role').value.trim();
+  const bio  = document.getElementById('adm-bio').value.trim();
+  const tg   = document.getElementById('adm-tg').value.trim().replace(/^@/,'');
+  if (!name) { toast('Введите имя исследователя'); return; }
+  push(researchersRef, { name, role, bio, tg, ts: serverTimestamp() });
+  ['adm-name','adm-role','adm-bio','adm-tg'].forEach(id => document.getElementById(id).value='');
+  toast('Исследователь добавлен');
+};
+
+window.deleteResearcher = function(id) {
+  if (!confirm('Удалить исследователя?')) return;
+  remove(ref(db, 'researchers/'+id));
+};
+
+// ─── PRIVATE CHAT ───
+let currentChatResearcher = null;
+let chatUnsubscribe = null;
+
+window.openChatWith = function(id) {
+  const r = window._researchers.find(x => x.id === id);
+  if (!r) return;
+  currentChatResearcher = r;
+
+  document.getElementById('chat-avatar').textContent = (r.name||'?').slice(0,2).toUpperCase();
+  document.getElementById('chat-r-name').textContent  = r.name;
+  document.getElementById('chat-r-role').textContent  = r.role||'';
+
+  const tgEl = document.getElementById('chat-tg-link');
+  if (r.tg) { tgEl.href = 'https://t.me/'+r.tg; tgEl.style.display='inline-flex'; }
+  else       { tgEl.style.display='none'; }
+
+  document.getElementById('chat-list-view').style.display = 'none';
+  document.getElementById('chat-view').style.display      = 'block';
+
+  // Unsubscribe previous
+  if (chatUnsubscribe) chatUnsubscribe();
+
+  const chatRef = ref(db, 'chats/' + id);
+  chatUnsubscribe = onValue(chatRef, snap => {
+    const msgs = document.getElementById('chat-messages');
+    if (!snap.exists()) { msgs.innerHTML = '<div class="empty-msg">// Начните разговор...</div>'; return; }
+    const items = [];
+    snap.forEach(c => items.push({id:c.key,...c.val()}));
+    msgs.innerHTML = items.map(m => `<div class="msg ${m.fromUser?'me':'them'}">
+      <div class="msg-author">${esc(m.author||'')}</div>
+      <div class="msg-bubble">${esc(m.text)}</div>
+      <div class="msg-time">${m.time||''}</div>
+    </div>`).join('');
+    msgs.scrollTop = msgs.scrollHeight;
+  });
+
+  showPage('chat');
+};
+
+window.closeChat = function() {
+  document.getElementById('chat-list-view').style.display = 'block';
+  document.getElementById('chat-view').style.display      = 'none';
+  if (chatUnsubscribe) { chatUnsubscribe(); chatUnsubscribe = null; }
+  currentChatResearcher = null;
+};
+
+window.sendChatMsg = function() {
+  if (!currentChatResearcher) return;
+  const inp  = document.getElementById('chat-msg-inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  const author = myNick || 'Аноним';
+  push(ref(db, 'chats/'+currentChatResearcher.id), {
+    text, author, fromUser:true, uid: myUid, time: fmt(new Date()), ts: serverTimestamp()
+  });
+  inp.value = '';
+};
+
+// ─── MAP ───
+function renderMapDots() {
+  const g = document.getElementById('map-dots');
+  if (!g) return;
+  const sightings = window._allPosts.filter(p=>p.tag==='sighting'||p.tag==='evidence'||p.tag==='warning');
+  const colorMap  = { sighting:'#cc0000', evidence:'#33cc33', warning:'#cc9933' };
+  // Place dots in pseudo-random but stable positions based on post id
+  g.innerHTML = sightings.slice(0,30).map(p => {
+    const hash = Array.from(p.id||'abc').reduce((a,c)=>a+c.charCodeAt(0),0);
+    const x    = 60 + (hash * 37 % 520);
+    const y    = 60 + (hash * 19 % 240);
+    const col  = colorMap[p.tag]||'#cc0000';
+    return `<circle cx="${x}" cy="${y}" r="5" fill="${col}" opacity="0.85">
+      <animate attributeName="r" values="4;7;4" dur="${1.5+(hash%20)*0.1}s" repeatCount="indefinite"/>
+    </circle>
+    <title>${esc(p.author||'Аноним')}: ${esc((p.text||'').slice(0,60))}</title>`;
+  }).join('');
+}
+
+// ─── HELPERS ───
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmt(d) {
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function shake(id) {
+  const el = document.getElementById(id);
+  el.style.borderColor='var(--red)';
+  setTimeout(()=>el.style.borderColor='',1200);
+}
+
+// ─── GLOBAL HELPERS (called from HTML) ───
+window.updateCharCount = function() {
+  const l = document.getElementById('inp-text').value.length;
+  document.getElementById('char-left').textContent = 600-l;
+};
+
+window.showPage = function(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const navMap = {feed:0,news:1,researchers:2,chat:3,map:4,admin:5};
+  document.querySelectorAll('.nav-btn')[navMap[name]]?.classList.add('active');
+};
+
+window.toast = function(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2400);
+};
+
+</script>
+</body>
+</html>
